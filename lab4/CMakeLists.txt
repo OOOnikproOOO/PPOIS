@@ -1,11 +1,6 @@
 cmake_minimum_required(VERSION 3.14)
 project(PPOIS_lab4)
 
-if(ENABLE_COVERAGE)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} --coverage")
-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
-endif()
-
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -35,5 +30,11 @@ target_include_directories(Tests_Run PRIVATE include)
 
 target_link_libraries(Tests_Run gtest_main)
 
+if(ENABLE_COVERAGE)
+    target_compile_options(Tests_Run PRIVATE --coverage)
+    target_link_options(Tests_Run PRIVATE --coverage)
+endif()
+
+enable_testing()
 include(GoogleTest)
 gtest_discover_tests(Tests_Run)

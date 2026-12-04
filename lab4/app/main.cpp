@@ -18,10 +18,13 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
+#include "GraphExceptions.h"
 #include "ProductItem.h"
 #include "SimplePancakeSort.h"
 #include "SmoothSort.h"
+#include "UndirectedWirthGraph.h"
 
 static constexpr int kMenuWidth = 64;
 static constexpr int kRandomMinInt = -100;
@@ -516,6 +519,297 @@ static void RunSortingMenu() {
     }
 }
 
+static std::string ReadVertexToken(const std::string& prompt) {
+    std::string token;
+    std::cout << prompt;
+    if (!(std::cin >> token)) {
+        ClearInputBuffer();
+        return "";
+    }
+    ClearInputBuffer();
+    return token;
+}
+
+static void PrintGraphSummary(const UndirectedWirthGraph<std::string>& graph) {
+    std::cout << "IsEmpty: " << (graph.IsEmpty() ? "true" : "false") << " | Vertices: " << graph.GetVertexCount() << " | Edges: " << graph.GetEdgeCount() << "\n";
+}
+
+static void InspectPresenceAndDegrees(const UndirectedWirthGraph<std::string>& graph) {
+    PrintGraphSummary(graph);
+    std::string first = ReadVertexToken("Enter first vertex name: ");
+    if (first.empty())
+        return;
+
+    std::cout << "HasVertex(" << first << "): " << (graph.HasVertex(first) ? "true" : "false") << "\n";
+    try {
+        std::cout << "Vertex degree of " << first << ": " << graph.GetVertexDegree(first) << "\n";
+    } catch (const GraphException& err) {
+        std::cout << "Graph error: " << err.what() << "\n";
+    }
+
+    std::string second = ReadVertexToken("Enter second vertex name to inspect edge: ");
+    if (second.empty())
+        return;
+
+    std::cout << "HasEdge(" << first << ", " << second << "): "
+              << (graph.HasEdge(first, second) ? "true" : "false") << "\n";
+    try {
+        std::cout << "Edge degree of (" << first << ", " << second << "): "
+                  << graph.GetEdgeDegree(first, second) << "\n";
+    } catch (const GraphException& err) {
+        std::cout << "Graph error: " << err.what() << "\n";
+    }
+}
+
+static void TraverseGraphIterators(const UndirectedWirthGraph<std::string>& graph) {
+    std::cout << "Vertices (forward): ";
+    for (auto it = graph.cbegin(); it != graph.cend(); ++it)
+        std::cout << *it << " ";
+
+    std::cout << "\nVertices (reverse): ";
+    for (auto rit = graph.crbegin(); rit != graph.crend(); ++rit)
+        std::cout << *rit << " ";
+
+    std::cout << "\nEdges (forward)   : ";
+    for (auto it = graph.EdgesCBegin(); it != graph.EdgesCEnd(); ++it)
+        std::cout << "(" << it->first << "," << it->second << ") ";
+
+    std::cout << "\nEdges (reverse)   : ";
+    for (auto rit = graph.EdgesCRBegin(); rit != graph.EdgesCREnd(); ++rit)
+        std::cout << "(" << rit->first << "," << rit->second << ") ";
+
+    std::cout << "\n";
+    std::string target = ReadVertexToken("Enter vertex for incident edges & neighbors: ");
+    if (target.empty())
+        return;
+
+    try {
+        std::cout << "Incident edges (forward)   : ";
+        for (auto it = graph.IncidentEdgesCBegin(target); it != graph.IncidentEdgesCEnd(target); ++it)
+            std::cout << "(" << it->first << "," << it->second << ") ";
+
+        std::cout << "\nIncident edges (reverse)   : ";
+        for (auto rit = graph.IncidentEdgesCRBegin(target); rit != graph.IncidentEdgesCREnd(target); ++rit)
+            std::cout << "(" << rit->first << "," << rit->second << ") ";
+
+        std::cout << "\nAdjacent vertices (forward): ";
+        for (auto it = graph.AdjacentVerticesCBegin(target); it != graph.AdjacentVerticesCEnd(target); ++it)
+            std::cout << *it << " ";
+
+        std::cout << "\nAdjacent vertices (reverse): ";
+        for (auto rit = graph.AdjacentVerticesCRBegin(target); rit != graph.AdjacentVerticesCREnd(target); ++rit)
+            std::cout << *rit << " ";
+
+        std::cout << "\n";
+    } catch (const GraphException& err) {
+        std::cout << "Graph error: " << err.what() << "\n";
+    }
+}
+
+static void EraseVertexViaIterator(UndirectedWirthGraph<std::string>& graph) {
+    std::size_t idx = 0;
+    for (auto it = graph.cbegin(); it != graph.cend(); ++it, idx++)
+        std::cout << "  [" << idx << "] " << *it << "\n";
+
+    int pos = ReadIntPrompt("Enter vertex index to erase: ");
+    if (std::cin.eof())
+        return;
+
+    try {
+        auto it = graph.cbegin();
+        if (pos < 0 || static_cast<std::size_t>(pos) > graph.GetVertexCount()) {
+            UndirectedWirthGraph<std::string>::const_vertex_iterator default_it;
+            graph.EraseVertex(default_it);
+            return;
+        }
+        for (int step = 0; step < pos; step++)
+            ++it;
+
+        auto next_it = graph.EraseVertex(it);
+        if (next_it == graph.end())
+            std::cout << "Erased successfully.\n";
+        else
+            std::cout << "Erased successfully. Next vertex iterator: " << *next_it << "\n";
+    } catch (const GraphException& err) {
+        std::cout << "Graph error: " << err.what() << "\n";
+    }
+}
+
+static void EraseEdgeViaIterator(UndirectedWirthGraph<std::string>& graph) {
+    std::size_t idx = 0;
+    for (auto it = graph.EdgesCBegin(); it != graph.EdgesCEnd(); ++it, idx++)
+        std::cout << "  [" << idx << "] (" << it->first << ", " << it->second << ")\n";
+
+    int pos = ReadIntPrompt("Enter edge index to erase: ");
+    if (std::cin.eof())
+        return;
+
+    try {
+        auto it = graph.EdgesCBegin();
+        if (pos < 0 || static_cast<std::size_t>(pos) > graph.GetEdgeCount()) {
+            UndirectedWirthGraph<std::string>::const_edge_iterator default_it;
+            graph.EraseEdge(default_it);
+            return;
+        }
+        for (int step = 0; step < pos; step++)
+            ++it;
+
+        auto next_it = graph.EraseEdge(it);
+        if (next_it == graph.EdgesEnd())
+            std::cout << "Erased successfully.\n";
+        else
+            std::cout << "Erased successfully. Next edge: (" << next_it->first << ", " << next_it->second << ")\n";
+    } catch (const GraphException& err) {
+        std::cout << "Graph error: " << err.what() << "\n";
+    }
+}
+
+static void CompareAndSwapDemo(const UndirectedWirthGraph<std::string>& graph) {
+    UndirectedWirthGraph<std::string> copy_graph(graph);
+    std::cout << "1. Created deep copy of current graph.\n";
+    std::cout << "   original == copy: " << ((graph == copy_graph) ? "true" : "false") << "\n";
+
+    std::string extra = "0";
+    int probe_index = 0;
+    while (copy_graph.HasVertex(extra)) {
+        probe_index--;
+        extra = std::to_string(probe_index);
+    }
+
+    copy_graph.AddVertex(extra);
+    std::cout << "2. Added '" << extra << "' only to the copy:\n";
+    std::cout << "   original == copy: " << ((graph == copy_graph) ? "true" : "false") << "\n";
+    std::cout << "   original != copy: " << ((graph != copy_graph) ? "true" : "false") << "\n";
+    std::cout << "   original <  copy: " << ((graph < copy_graph) ? "true" : "false") << "\n";
+    std::cout << "   original >  copy: " << ((graph > copy_graph) ? "true" : "false") << "\n";
+
+    UndirectedWirthGraph<std::string> other_graph;
+    std::cout << "3. Before Swap(copy, empty_graph): copy has " << copy_graph.GetVertexCount()
+              << " vertices, empty_graph has " << other_graph.GetVertexCount() << ".\n";
+    copy_graph.Swap(other_graph);
+    std::cout << "   After Swap: copy has " << copy_graph.GetVertexCount()
+              << " vertices (empty=" << (copy_graph.IsEmpty() ? "true" : "false")
+              << "), other_graph has " << other_graph.GetVertexCount() << ".\n";
+}
+
+static void PopulateRandomGraph(UndirectedWirthGraph<std::string>& graph) {
+    static constexpr int kMinRandomVertices = 4;
+    static constexpr int kMaxRandomVertices = 7;
+    static constexpr int kMaxEdgeAttempts = 40;
+    graph.Clear();
+    std::uniform_int_distribution<int> count_dist(kMinRandomVertices, kMaxRandomVertices);
+    int vertex_total = count_dist(RandomGenerator());
+    for (int idx = 1; idx <= vertex_total; idx++)
+        graph.AddVertex(std::to_string(idx));
+
+    std::uniform_int_distribution<int> pick_dist(1, vertex_total);
+    int target_edges = vertex_total + 1;
+    int attempts = 0;
+    while (static_cast<int>(graph.GetEdgeCount()) < target_edges && attempts < kMaxEdgeAttempts) {
+        attempts++;
+        std::string first = std::to_string(pick_dist(RandomGenerator()));
+        std::string second = std::to_string(pick_dist(RandomGenerator()));
+        if (first != second && !graph.HasEdge(first, second))
+            graph.AddEdge(first, second);
+    }
+    std::cout << "Generated random graph:\n" << graph << "\n";
+}
+
+static void RunGraphMenu() {
+    UndirectedWirthGraph<std::string> graph;
+    while (true) {
+        std::cout << "\n";
+        PrintHeader("Task 2: Undirected Wirth Graph");
+        PrintRow(" 1 - Add vertex");
+        PrintRow(" 2 - Add edge");
+        PrintRow(" 3 - Remove vertex");
+        PrintRow(" 4 - Remove edge");
+        PrintRow(" 5 - Erase vertex by iterator");
+        PrintRow(" 6 - Erase edge by iterator");
+        PrintRow(" 7 - Check presence and degrees");
+        PrintRow(" 8 - Traverse all iterators (forward & reverse)");
+        PrintRow(" 9 - Print graph");
+        PrintRow("10 - Compare and swap graphs");
+        PrintRow("11 - Populate random sample graph");
+        PrintRow("12 - Clear graph");
+        PrintRow(" 0 - Back to Main Menu");
+        PrintDivider();
+        if (std::cin.eof())
+            return;
+
+        int choice = ReadIntPrompt("Selected: ");
+        if (choice == 0)
+            return;
+
+        if (choice == 1) {
+            std::string name = ReadVertexToken("Enter vertex name: ");
+            if (name.empty())
+                continue;
+
+            try {
+                graph.AddVertex(name);
+                std::cout << "Vertex '" << name << "' added.\n";
+            } catch (const GraphException& err) {
+                std::cout << "Graph error: " << err.what() << "\n";
+            }
+        } else if (choice == 2) {
+            std::string first = ReadVertexToken("Enter first vertex: ");
+            std::string second = ReadVertexToken("Enter second vertex: ");
+            if (first.empty() || second.empty())
+                continue;
+
+            try {
+                graph.AddEdge(first, second);
+                std::cout << "Edge (" << first << ", " << second << ") added.\n";
+            } catch (const GraphException& err) {
+                std::cout << "Graph error: " << err.what() << "\n";
+            }
+        } else if (choice == 3) {
+            std::string name = ReadVertexToken("Enter vertex name to remove: ");
+            if (name.empty())
+                continue;
+
+            try {
+                graph.RemoveVertex(name);
+                std::cout << "Vertex '" << name << "' removed.\n";
+            } catch (const GraphException& err) {
+                std::cout << "Graph error: " << err.what() << "\n";
+            }
+        } else if (choice == 4) {
+            std::string first = ReadVertexToken("Enter first vertex: ");
+            std::string second = ReadVertexToken("Enter second vertex: ");
+            if (first.empty() || second.empty())
+                continue;
+
+            try {
+                graph.RemoveEdge(first, second);
+                std::cout << "Edge (" << first << ", " << second << ") removed.\n";
+            } catch (const GraphException& err) {
+                std::cout << "Graph error: " << err.what() << "\n";
+            }
+        } else if (choice == 5) {
+            EraseVertexViaIterator(graph);
+        } else if (choice == 6) {
+            EraseEdgeViaIterator(graph);
+        } else if (choice == 7) {
+            InspectPresenceAndDegrees(graph);
+        } else if (choice == 8) {
+            TraverseGraphIterators(graph);
+        } else if (choice == 9) {
+            std::cout << graph << "\n";
+        } else if (choice == 10) {
+            CompareAndSwapDemo(graph);
+        } else if (choice == 11) {
+            PopulateRandomGraph(graph);
+        } else if (choice == 12) {
+            graph.Clear();
+            std::cout << "Graph cleared.\n";
+        } else {
+            std::cout << "Invalid choice. Please try again.\n";
+        }
+    }
+}
+
 static void PrintMainMenu() {
     std::cout << "\n";
     PrintHeader("Lab 4");
@@ -538,7 +832,7 @@ int main() {
         if (choice == 1)
             RunSortingMenu();
         else if (choice == 2)
-            std::cout << "Graph container will be integrated soon.\n";
+            RunGraphMenu();
         else
             std::cout << "Invalid selection. Please enter 0, 1 or 2.\n";
     }

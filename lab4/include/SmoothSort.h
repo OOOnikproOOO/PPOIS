@@ -213,7 +213,7 @@ void SmoothSort(std::vector<T>& items, Compare comp = Compare{}) {
  */
 template <typename T, typename Compare = std::less<T>, std::enable_if_t<std::is_invocable_r_v<bool, Compare, const T&, const T&>, int> = 0>
 void SmoothSort(T* data, std::size_t size, Compare comp = Compare{}) {
-    if (data == NULL || size < smooth_sort_detail::kMinSortableLength)
+    if (data == nullptr || size < smooth_sort_detail::kMinSortableLength)
         return;
     
     SmoothSort(data, data + size, comp);

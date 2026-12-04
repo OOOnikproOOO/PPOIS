@@ -1,11 +1,11 @@
-# Сборочные директории и кэш CMake
+# CMake build directories and cache
 build/
 CMakeCache.txt
 CMakeFiles/
 cmake-install/
 _deps/
 
-# Исполняемые файлы и библиотеки
+# Executable files and libraries
 *.exe
 *.dll
 *.so
@@ -13,10 +13,10 @@ _deps/
 *.obj
 *.lib
 
-# Документация (автогенерируемая)
+# Documentation
 docs/
 
-# Файлы настроек IDE (Visual Studio, VS Code, CLion)
+# IDE configuration files (Visual Studio, VS Code, CLion)
 .vs/
 .idea/
 .vscode/

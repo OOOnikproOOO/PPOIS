@@ -12,36 +12,29 @@
 ```text
 lab4/
 ├── src/                        # Реализация нешаблонных классов (.cpp)
-│   └── ProductItem.cpp
+│   ├── ProductItem.cpp
+│   └── GraphExceptions.cpp
 ├── include/                    # Шаблоны и объявления классов (.h)
 │   ├── SmoothSort.h
 │   ├── SimplePancakeSort.h
-│   └── ProductItem.h
+│   ├── ProductItem.h
+│   ├── GraphExceptions.h
+│   └── UndirectedWirthGraph.h
 ├── app/                        # Консольный пользовательский интерфейс (CLI)
 │   └── main.cpp
 ├── tests/                      # Unit-тесты (GoogleTest)
 │   ├── test_smooth_sort.cpp
 │   ├── test_pancake_sort.cpp
-│   └── test_product_item.cpp
+│   ├── test_product_item.cpp
+│   ├── test_graph_core.cpp
+│   └── test_graph_iterators.cpp
 ├── README.md                   # Документация проекта
 ├── CMakeLists.txt              # Файл конфигурации сборки
 └── Doxyfile                    # Конфигурация для генерации документации
 ```
 
-## Возможности
-
-### SmoothSort (Плавная сортировка Дейкстры)
-- Поддержка диапазонов итераторов произвольного доступа (`RandomIt first, RandomIt last`), `std::vector<T>`, указателя с размером `(T*, std::size_t)` и фиксированных C-массивов `T (&)[Size]`.
-- Построение леса куч на числах Леонардо и балансировка корней (`SiftDown`, `Trinkle`).
-- Защита перегрузок с помощью SFINAE (`std::enable_if_t`, `std::is_invocable_r_v`).
-- Поддержка произвольных компараторов, функторов и лямбда-выражений.
-
-### SimplePancakeSort (Простая блинная сортировка)
-- Сортировка исключительно через перевороты префикса (`FlipPrefix` / `std::reverse`).
-- Работает с обычными массивами, `std::vector`, встроенными и пользовательскими типами с пользовательскими компараторами.
-
-### ProductItem (Пользовательский класс для демонстрации)
-- Поля: артикул (`sku_id_`), название (`title_`), цена (`price_`), рейтинг (`rating_`) с проверкой аргументов в конструкторе.
+## ProductItem (Пользовательский класс для демонстрации)
+- Поля: артикул (`sku_id_`), название (`title_`), цена (`price_`), рейтинг (`rating_`).
 - Полный набор операторов сравнения (`==`, `!=`, `<`, `>`, `<=`, `>=`) и потокового вывода (`<<`).
 - Дополнительные функторы сравнения (`ProductByRatingDescending`, `ProductByTitleAscending`).
 

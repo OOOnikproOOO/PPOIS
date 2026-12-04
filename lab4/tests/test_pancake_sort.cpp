@@ -65,20 +65,45 @@ TEST(SimplePancakeSortTest, SortsRawArraysFixedAndDynamic) {
     SimplePancakeSort(fixed_arr);
     EXPECT_TRUE(std::is_sorted(std::begin(fixed_arr), std::end(fixed_arr)));
 
-    double* dyn_array = new double[5]{3.14, 1.41, 2.71, -0.5, 2.71};
-    SimplePancakeSort(dyn_array, 5);
-    EXPECT_TRUE(std::is_sorted(dyn_array, dyn_array + 5));
+    int raw_desc[10] = {10, 9, 8, 7, 6, 5, 4, 3, 2, 1};
+    SimplePancakeSort(raw_desc, 10);
+    EXPECT_TRUE(std::is_sorted(raw_desc, raw_desc + 10));
 
-    SimplePancakeSort(dyn_array, 5, std::greater<double>{});
-    EXPECT_TRUE(std::is_sorted(dyn_array, dyn_array + 5, std::greater<double>{}));
+    double* null_dbl = nullptr;
+    SimplePancakeSort(null_dbl, 0);
+    SimplePancakeSort(null_dbl, 4, std::greater<double>{});
+    double single_dbl[1] = {2.5};
+    SimplePancakeSort(single_dbl, 1);
+    SimplePancakeSort(single_dbl, 1, std::greater<double>{});
+
+    double* dyn_array = new double[10]{9.8, 3.14, 1.41, 2.71, -0.5, 2.71, -4.2, 0.0, 7.7, 5.5};
+    SimplePancakeSort(dyn_array, 10);
+    EXPECT_TRUE(std::is_sorted(dyn_array, dyn_array + 10));
+    SimplePancakeSort(dyn_array, 10);
+    EXPECT_TRUE(std::is_sorted(dyn_array, dyn_array + 10));
+
+    SimplePancakeSort(dyn_array, 10, std::greater<double>{});
+    EXPECT_TRUE(std::is_sorted(dyn_array, dyn_array + 10, std::greater<double>{}));
+    SimplePancakeSort(dyn_array, 10, std::greater<double>{});
+    EXPECT_TRUE(std::is_sorted(dyn_array, dyn_array + 10, std::greater<double>{}));
     delete[] dyn_array;
 }
 
 TEST(SimplePancakeSortTest, SortsStringsAndSortedReversedInputs) {
-    std::vector<std::string> words = {"delta", "alpha", "charlie", "bravo", "alpha"};
+    std::vector<std::string> empty_words;
+    SimplePancakeSort(empty_words);
+    EXPECT_TRUE(empty_words.empty());
+
+    std::vector<std::string> single_word = {"only"};
+    SimplePancakeSort(single_word);
+    EXPECT_EQ(single_word[0], "only");
+
+    std::vector<std::string> words = {"zulu", "delta", "alpha", "charlie", "bravo", "alpha", "echo", "foxtrot"};
     std::vector<std::string> expected = words;
     std::sort(expected.begin(), expected.end());
 
+    SimplePancakeSort(words);
+    EXPECT_EQ(words, expected);
     SimplePancakeSort(words);
     EXPECT_EQ(words, expected);
 
@@ -110,11 +135,21 @@ TEST(SimplePancakeSortTest, RandomArraysWithDuplicatesAndComparators) {
 }
 
 TEST(SimplePancakeSortTest, SortsCustomUserClassInVectorAndArray) {
+    std::vector<ProductItem> empty_catalog;
+    SimplePancakeSort(empty_catalog);
+    SimplePancakeSort(empty_catalog, ProductByRatingDescending{});
+    ProductItem* null_catalog = nullptr;
+    SimplePancakeSort(null_catalog, 0, ProductByTitleAscending{});
+
     std::vector<ProductItem> catalog = {
         ProductItem(103, "Monitor", 299.99, 5),
         ProductItem(101, "Mouse", 25.50, 4),
         ProductItem(104, "Keyboard", 79.00, 5),
-        ProductItem(102, "Desk Pad", 25.50, 3)
+        ProductItem(102, "Desk Pad", 25.50, 3),
+        ProductItem(105, "Microphone", 120.00, 5),
+        ProductItem(106, "Adapter", 12.00, 2),
+        ProductItem(107, "Webcam", 64.99, 4),
+        ProductItem(108, "Cable", 9.99, 3)
     };
 
     std::vector<ProductItem> expected_default = catalog;
@@ -123,14 +158,21 @@ TEST(SimplePancakeSortTest, SortsCustomUserClassInVectorAndArray) {
     std::vector<ProductItem> sorted_default = catalog;
     SimplePancakeSort(sorted_default);
     EXPECT_EQ(sorted_default, expected_default);
+    SimplePancakeSort(sorted_default);
+    EXPECT_EQ(sorted_default, expected_default);
 
     std::vector<ProductItem> by_rating = catalog;
     SimplePancakeSort(by_rating, ProductByRatingDescending{});
-    EXPECT_EQ(by_rating.front().GetSkuId(), 104);
-    EXPECT_EQ(by_rating.back().GetSkuId(), 102);
+    EXPECT_TRUE(std::is_sorted(by_rating.begin(), by_rating.end(), ProductByRatingDescending{}));
 
-    ProductItem raw_catalog[4] = {catalog[0], catalog[1], catalog[2], catalog[3]};
+    ProductItem raw_catalog[8] = {
+        catalog[0], catalog[1], catalog[2], catalog[3],
+        catalog[4], catalog[5], catalog[6], catalog[7]
+    };
     SimplePancakeSort(raw_catalog, ProductByTitleAscending{});
-    EXPECT_EQ(raw_catalog[0].GetTitle(), "Desk Pad");
-    EXPECT_EQ(raw_catalog[3].GetTitle(), "Mouse");
+    EXPECT_TRUE(std::is_sorted(std::begin(raw_catalog), std::end(raw_catalog), ProductByTitleAscending{}));
+
+    std::vector<ProductItem> ptr_by_title = catalog;
+    SimplePancakeSort(ptr_by_title.data(), ptr_by_title.size(), ProductByTitleAscending{});
+    EXPECT_TRUE(std::is_sorted(ptr_by_title.begin(), ptr_by_title.end(), ProductByTitleAscending{}));
 }
