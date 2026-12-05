@@ -27,13 +27,13 @@ lab3/
 │   ├── MusicPlayerException.h				# Базовое исключение домена
 │   ├── TrackNotFoundException.h			# Исключение: трек не найден
 │   ├── PlaylistNotFoundException.h			# Исключение: плейлист не найден
-│   ├── CorruptedAudioFileException.h		# Исключение: повреждённый аудиофайл
-│   ├── UnsupportedAudioFormatException.h	# Исключение: неподдерживаемый формат
-│   ├── DeviceAudioOutputException.h		# Исключение: сбой устройства вывода
-│   ├── PlaybackBufferUnderflowException.h	# Исключение: опустошение аудиобуфера
-│   ├── InvalidEqualizerBandException.h		# Исключение: некорректная полоса эквалайзера
+│   ├── CorruptedAudioFileException.h			# Исключение: повреждённый аудиофайл
+│   ├── UnsupportedAudioFormatException.h		# Исключение: неподдерживаемый формат
+│   ├── DeviceAudioOutputException.h			# Исключение: сбой устройства вывода
+│   ├── PlaybackBufferUnderflowException.h		# Исключение: опустошение аудиобуфера
+│   ├── InvalidEqualizerBandException.h			# Исключение: некорректная полоса эквалайзера
 │   ├── PlaylistFullException.h				# Исключение: переполнение плейлиста
-│   ├── UnauthorizedPlaybackException.h		# Исключение: отказ в доступе / нет подписки
+│   ├── UnauthorizedPlaybackException.h			# Исключение: отказ в доступе / нет подписки
 │   ├── StreamingNetworkException.h			# Исключение: сетевая ошибка стриминга
 │   ├── LicenseExpiredException.h			# Исключение: истечение лицензии
 │   ├── AudioMetadata.h          # Метаданные трека

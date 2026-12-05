@@ -1,4 +1,4 @@
-name: CI
+name: CI Lab 1
 
 on:
   push:
